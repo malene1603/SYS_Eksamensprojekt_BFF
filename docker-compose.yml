@@ -1,0 +1,16 @@
+services:
+  event-service:
+    build:
+      context: .
+      args:
+        PROJECT: EventService
+    environment:
+      Fault__DelayMs: ${EVENT_DELAY_MS:-5}
+      
+  venue-service:
+    build:
+      context: .
+      args:
+        PROJECT: VenueService
+    environment:
+      Fault__DelayMs: ${VENUE_DELAY_MS:-5}
