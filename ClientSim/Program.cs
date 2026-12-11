@@ -10,6 +10,9 @@ switch (options.Suite)
     case "latency":
         await Suites.Run(options);
         break;
+    case "failure":
+        await Suites.Run(options);
+        break;
     default:
         Console.WriteLine("Ukendt suite: " + options.Suite);
         break;
