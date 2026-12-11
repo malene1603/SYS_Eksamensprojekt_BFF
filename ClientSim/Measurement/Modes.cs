@@ -8,7 +8,8 @@ public static class Modes
             client == "mobile" ? DirectClient.MobileAsync(o, false) : DirectClient.DashboardAsync(o, false),
         "direct-par" => (client, o) =>
             client == "mobile" ? DirectClient.MobileAsync(o, true) : DirectClient.DashboardAsync(o, true),
-
+        "bff" => (client, o) => BffClient.RunAsync(client, o),
+        
         _ => throw new ArgumentException("Ukendt mode: " + name)
     };
 }

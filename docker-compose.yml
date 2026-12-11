@@ -14,3 +14,19 @@ services:
         PROJECT: VenueService
     environment:
       Fault__DelayMs: ${VENUE_DELAY_MS:-5}
+      
+  bff:
+    build:
+      context: .
+      args:
+        PROJECT: Bff
+    depends_on:
+      - event-service
+      - venue-service
+    ports:
+      - '5050:8080'
+    environment:
+      EventService__BaseUrl: http://event-service:8080
+      VenueService__BaseUrl: http://venue-service:8080
+      JWT_KEY: ${JWT_KEY}
+      CACHE_ENABLED: ${CACHE_ENABLED:-true}
