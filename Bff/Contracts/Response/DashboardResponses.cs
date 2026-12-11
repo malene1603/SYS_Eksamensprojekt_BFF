@@ -14,3 +14,8 @@ public record DashboardEventDto(
     DashboardVenueDto? Venue,
     int? Registered,
     int? FillPercent);
+    
+public record DashboardResponse(
+    bool Partial,
+    IReadOnlyList<string> Missing,
+    IReadOnlyList<DashboardEventDto> Events);
