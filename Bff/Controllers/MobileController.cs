@@ -11,8 +11,10 @@ public class MobileController(MobileProgrammeService service) : ControllerBase
     [HttpGet("programme")]
     public async Task<ActionResult<MobileProgrammeResponse>> GetProgramme(CancellationToken ct)
     {
-        var response = await service.GetAsync(ct);
-        if (response is null) return StatusCode(StatusCodes.Status503ServiceUnavailable);
-        return Ok(response);
+        var result = await service.GetAsync(ct);
+        if (result is null) return StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+        Response.Headers["X-Cache"] = result.CacheHit ? "HIT" : "MISS";
+        return Ok(result.Body);
     }
 }

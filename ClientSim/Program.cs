@@ -13,6 +13,9 @@ switch (options.Suite)
     case "failure":
         await Suites.Run(options);
         break;
+    case "cache":
+        await Suites.Run(options);
+        break;
     default:
         Console.WriteLine("Ukendt suite: " + options.Suite);
         break;

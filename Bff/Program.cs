@@ -10,6 +10,8 @@ builder.Services.AddHttpClient<EventServiceClient>(client =>
 builder.Services.AddHttpClient<VenueServiceClient>(client =>
     client.BaseAddress = new Uri(builder.Configuration["VenueService:BaseUrl"] ?? "http://localhost:5002"));
     
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<DownstreamCall>();
 builder.Services.AddScoped<MobileProgrammeService>();
 builder.Services.AddScoped<DashboardService>();
 
