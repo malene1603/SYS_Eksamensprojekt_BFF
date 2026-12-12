@@ -16,5 +16,7 @@ public static class BffClient
         return new Result(bytes.Value, true, partial);
     }
 
-    private static string? Token(string client) => null;
+    private static readonly Lazy<string> AttendeeToken = new(() => TokenFactory.Create("attendee"));
+    private static readonly Lazy<string> OrganiserToken = new(() => TokenFactory.Create("organiser"));
+    private static string? Token(string client) => client == "mobile" ? AttendeeToken.Value : OrganiserToken.Value;
 }
