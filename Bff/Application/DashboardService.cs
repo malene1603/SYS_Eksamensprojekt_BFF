@@ -3,24 +3,26 @@ using Bff.Contracts.Response;
 
 namespace Bff.Application;
 
-public class DashboardService(EventServiceClient events, VenueServiceClient venues)
+public class DashboardService(EventServiceClient events, VenueServiceClient venues, DownstreamCall calls)
 {
     private const int CoreTimeoutMs = 1000;
     private const int ExtraTimeoutMs = 500;
+    private static readonly TimeSpan EventTtl = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan VenueTtl = TimeSpan.FromSeconds(60);
 
-    // Returnerer null, hvis kernedata (events) ikke kunne hentes.
-    public async Task<DashboardResponse?> GetEventsAsync(CancellationToken ct)
+    public async Task<Aggregate<DashboardResponse>?> GetEventsAsync(CancellationToken ct)
     {
-        var eventsTask = DownstreamCall.TryAsync(events.GetEventsAsync, CoreTimeoutMs, ct);
-        var registrationsTask = DownstreamCall.TryAsync(events.GetRegistrationCountsAsync, ExtraTimeoutMs, ct);
-        var venuesTask = DownstreamCall.TryAsync(venues.GetVenueAsync, ExtraTimeoutMs, ct);
+        var eventsTask = calls.TryAsync("events", EventTtl, events.GetEventsAsync, CoreTimeoutMs, ct);
+        // Registreringer ændrer sig ofte og caches derfor ikke (ttl = null)
+        var registrationsTask = calls.TryAsync("registrations", null, events.GetRegistrationCountsAsync, ExtraTimeoutMs, ct);
+        var venuesTask = calls.TryAsync("venues", VenueTtl, venues.GetVenueAsync, ExtraTimeoutMs, ct);
         await Task.WhenAll(eventsTask, registrationsTask, venuesTask);
 
-        var eventList = eventsTask.Result;
+        var eventList = eventsTask.Result.Value;
         if (eventList is null) return null;
 
-        var venueById = venuesTask.Result?.ToDictionary(v => v.Id);
-        var registeredById = registrationsTask.Result?.ToDictionary(r => r.EventId, r => r.Registered);
+        var venueById = venuesTask.Result.Value?.ToDictionary(v => v.Id);
+        var registeredById = registrationsTask.Result.Value?.ToDictionary(r => r.EventId, r => r.Registered);
 
         var missing = new List<string>();
         if (venueById is null) missing.Add("venue");
@@ -41,6 +43,7 @@ public class DashboardService(EventServiceClient events, VenueServiceClient venu
                 fillPercent);
         }).ToList();
 
-        return new DashboardResponse(missing.Count > 0, missing, items);
+        var body = new DashboardResponse(missing.Count > 0, missing, items);
+        return new Aggregate<DashboardResponse>(body, eventsTask.Result.FromCache && venuesTask.Result.FromCache);
     }
 }
