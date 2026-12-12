@@ -1,11 +1,13 @@
 using Bff.Application;
 using Bff.Contracts.Response;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Bff.Controllers;
 
 [ApiController]
 [Route("api/mobile")]
+[Authorize]
 public class MobileController(MobileProgrammeService service) : ControllerBase
 {
     [HttpGet("programme")]
