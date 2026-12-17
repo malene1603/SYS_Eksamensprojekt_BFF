@@ -5,6 +5,7 @@ namespace Bff.Tests;
 
 public class AuthTests
 {
+    // Tester at mobilendpointet afviser kald uden et token.
     [Fact]
     public async Task Mobil_uden_token_giver_401()
     {
@@ -13,6 +14,7 @@ public class AuthTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    // Tester at en deltager ikke har adgang til dashboardet.
     [Fact]
     public async Task Attendee_paa_dashboard_giver_403()
     {
@@ -21,6 +23,7 @@ public class AuthTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    // Tester at en arrangør har adgang til dashboardet.
     [Fact]
     public async Task Organiser_paa_dashboard_giver_200()
     {
@@ -29,6 +32,7 @@ public class AuthTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    // Tester at en deltager ikke har adgang til deltagerlisten.
     [Fact]
     public async Task Attendee_paa_attendees_giver_403()
     {

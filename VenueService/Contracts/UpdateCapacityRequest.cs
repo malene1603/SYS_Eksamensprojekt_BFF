@@ -1,3 +1,4 @@
 namespace VenueService.Contracts;
 
-public record  UpdateCapacityRequest(int Capacity);
+// Indeholder den nye kapacitet, der skal sættes for et lokale.
+public record UpdateCapacityRequest(int Capacity);
