@@ -4,7 +4,7 @@ Synopsis-projekt i System Integration (E2026).
 
 Projektet undersøger, hvordan en Backend-for-Frontend (BFF) påvirker svartid, dataoverførsel, fejlhåndtering og adgangskontrol sammenlignet med direkte kald fra klienten til de enkelte services.
 
-Udgangspunktet er et event-system med to forskellige klienter: en mobilapp, der har brug for et enkelt og overskueligt arrangementsprogram, og et organisator-dashboard, der har brug for flere detaljer om arrangementer, lokaler og tilmeldinger.
+Udgangspunktet er et event-system med to forskellige klienter: en mobilapp, der har brug for et enkelt og overskueligt arrangementsprogram, og et administrationsdashboard, der har brug for flere detaljer om arrangementer, lokaler og tilmeldinger.
 
 ## Hovedresultater
 
