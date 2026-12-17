@@ -2,20 +2,22 @@ using System.Text.Json;
 
 namespace ClientSim.Clients;
 
-// Direkte klientkald: klienten kender begge services, kalder dem selv og samler data selv.
+// Direkte klientkald: klienten kalder selv services og samler data.
 public static class DirectClient
 {
     private const int CoreTimeoutMs = 1000;
 
+    // Konverterer JSON til den ønskede datatype.
     private static T? Parse<T>(string? json) where T : class =>
         json is null ? null : JsonSerializer.Deserialize<T>(json, JsonSerializerOptions.Web);
 
-    // Mobil: 2 kald (events + venues)
+    // Mobil: Henter arrangementer og lokaler med to kald.
     public static async Task<Result> MobileAsync(Options o, bool parallel)
     {
         var bytes = new Counter();
         string? eventsJson, venuesJson;
 
+        // Udfører begge kald samtidig, hvis parallel er true.
         if (parallel)
         {
             var events = SimulatedNetwork.Get(SimulatedNetwork.EventUrl + "/api/events", o.NetDelay, bytes, CoreTimeoutMs);
@@ -26,15 +28,18 @@ public static class DirectClient
         }
         else
         {
+            // Udfører kaldende efter hinanden.
             eventsJson = await SimulatedNetwork.Get(SimulatedNetwork.EventUrl + "/api/events", o.NetDelay, bytes, CoreTimeoutMs);
             venuesJson = await SimulatedNetwork.Get(SimulatedNetwork.VenueUrl + "/api/venues", o.NetDelay, bytes, o.ClientTimeoutMs);
         }
 
         var parsedEvents = Parse<List<EventDto>>(eventsJson);
         if (parsedEvents is null) return new Result(bytes.Value, false, false);
+
+        // Opretter et opslag, så lokaler hurtigt kan findes ud fra deres ID.
         var venueById = Parse<List<VenueDto>>(venuesJson)?.ToDictionary(v => v.Id);
 
-        // Klienten samler selv data (det arbejde, en BFF ellers ville gøre)
+        // Samler selv de oplysninger, som mobilklienten skal bruge.
         var view = parsedEvents.Select(e => new
         {
             e.Id, e.Title, e.StartsAt,
@@ -44,12 +49,13 @@ public static class DirectClient
         return new Result(bytes.Value, view.Count > 0, Partial: venueById is null);
     }
 
-    // Dashboard: 3 kald (events + registreringer + venues)
+    // Dashboard: Henter arrangementer, tilmeldinger og lokaler med tre kald.
     public static async Task<Result> DashboardAsync(Options o, bool parallel)
     {
         var bytes = new Counter();
         string? eventsJson, registrationsJson, venuesJson;
 
+        // Udfører alle tre kald samtidig, hvis parallel er true.
         if (parallel)
         {
             var events = SimulatedNetwork.Get(SimulatedNetwork.EventUrl + "/api/events", o.NetDelay, bytes, CoreTimeoutMs);
@@ -62,6 +68,7 @@ public static class DirectClient
         }
         else
         {
+            // Udfører kaldende efter hinanden.
             eventsJson = await SimulatedNetwork.Get(SimulatedNetwork.EventUrl + "/api/events", o.NetDelay, bytes, CoreTimeoutMs);
             registrationsJson = await SimulatedNetwork.Get(SimulatedNetwork.EventUrl + "/api/events/registrations", o.NetDelay, bytes, o.ClientTimeoutMs);
             venuesJson = await SimulatedNetwork.Get(SimulatedNetwork.VenueUrl + "/api/venues", o.NetDelay, bytes, o.ClientTimeoutMs);
@@ -69,9 +76,12 @@ public static class DirectClient
 
         var parsedEvents = Parse<List<EventDto>>(eventsJson);
         if (parsedEvents is null) return new Result(bytes.Value, false, false);
+
+        // Opretter opslag til at finde tilmeldinger og lokaler ud fra deres ID.
         var registeredById = Parse<List<RegistrationCountDto>>(registrationsJson)?.ToDictionary(r => r.EventId, r => r.Registered);
         var venueById = Parse<List<VenueDto>>(venuesJson)?.ToDictionary(v => v.Id);
 
+        // Samler de oplysninger, som dashboardet skal bruge.
         var view = parsedEvents.Select(e => new
         {
             e.Id, e.Title, e.StartsAt, e.EndsAt, e.Speaker,

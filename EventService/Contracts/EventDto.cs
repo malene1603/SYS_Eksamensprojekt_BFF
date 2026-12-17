@@ -1,5 +1,6 @@
 namespace EventService.Contracts;
 
+// Indeholder de oplysninger, der sendes om et arrangement.
 public record EventDto(
     int Id,
     string Title,

@@ -1,3 +1,4 @@
 namespace EventService.Domain;
 
-public record Registration (int EventId, string AttendeeName);
+// Repræsenterer en tilmelding til et arrangement.
+public record Registration(int EventId, string AttendeeName);
